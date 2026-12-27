@@ -340,6 +340,19 @@ export class SupermemoryClient {
 		}
 	}
 
+	// Null when the memory is missing or already forgotten, so callers never ask to forget it.
+	async getMemory(id: string): Promise<{ id: string; memory: string } | null> {
+		try {
+			const memory = await this.client.memories.get(this.namespace, id)
+			return memory.isForgotten
+				? null
+				: { id: memory.id, memory: limitByChars(memory.memory, 200) }
+		} catch (error) {
+			if (isNotFound(error)) return null
+			this.handleOperationError("Get memory request", error)
+		}
+	}
+
 	// Retrying a committed mutation can turn its success into a misleading not-found result.
 	async forgetByIds(ids: string[]): Promise<{
 		forgotten: { id: string; memory: string }[]

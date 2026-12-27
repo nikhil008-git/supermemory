@@ -54,6 +54,22 @@ export type AddMemoryOutput = z.infer<typeof addMemoryOutputSchema>
 
 export const forgetMemoryOutputSchema = addMemoryOutputSchema.extend({
 	action: z.literal("forget"),
+	status: z
+		.enum([
+			"forgotten",
+			"confirmation_required",
+			"cancelled",
+			"not_found",
+			"candidates",
+		])
+		.optional()
+		.describe(
+			"confirmation_required: nothing was forgotten; show the user the pending memories and ask before calling again with confirm: true.",
+		),
+	pending: z
+		.array(z.object({ id: z.string(), memory: z.string() }))
+		.optional()
+		.describe("Memories waiting for the user's confirmation"),
 })
 
 export const getDocumentOutputSchema = z.object({
